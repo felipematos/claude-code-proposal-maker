@@ -1,0 +1,38 @@
+# Serena MCP settings
+.serena/
+
+# Environment files with secrets
+.env
+*.env
+
+# Image Studio cache and output
+.image-studio/cache/
+.image-studio/output/
+.image-studio/.env
+
+# Proposal Maker output
+.proposal-maker/output/
+.proposal-maker/.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+env/
+.env/
+
+# Node
+node_modules/
+npm-debug.log

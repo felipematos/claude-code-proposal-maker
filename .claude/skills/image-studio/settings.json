@@ -1,0 +1,675 @@
+{
+  "search": {
+    "providers": {
+      "pexels": {
+        "enabled": true,
+        "base_url": "https://api.pexels.com/v1",
+        "endpoints": {
+          "search": "/search",
+          "curated": "/curated",
+          "photo": "/photos/{id}"
+        },
+        "rate_limit": "200/hour",
+        "license": "Free for commercial use, attribution appreciated"
+      },
+      "unsplash": {
+        "enabled": true,
+        "base_url": "https://api.unsplash.com",
+        "endpoints": {
+          "search": "/search/photos",
+          "random": "/photos/random",
+          "photo": "/photos/{id}"
+        },
+        "rate_limit": "50/hour (demo), unlimited (production)",
+        "license": "Free for commercial use, no attribution required"
+      },
+      "pixabay": {
+        "enabled": true,
+        "base_url": "https://pixabay.com/api",
+        "endpoints": {
+          "search": "/"
+        },
+        "rate_limit": "100/minute",
+        "license": "Free for commercial use, no attribution required"
+      }
+    },
+    "default_provider": "pexels",
+    "default_count": 10,
+    "preferred_orientation": "landscape",
+    "auto_download": false,
+    "cache_results": true
+  },
+  "generation": {
+    "cost_routing": {
+      "enabled": true,
+      "description": "Always use cheapest provider for each model",
+      "priority_order": ["runware", "kie", "wavespeed", "fal", "replicate"]
+    },
+    "providers": {
+      "runware": {
+        "enabled": true,
+        "base_url": "https://api.runware.ai/v1",
+        "auth_header": "Authorization: Bearer {RUNWARE_API_KEY}",
+        "docs_url": "https://runware.ai/docs/en/image-inference/api-reference",
+        "note": "Cheapest provider for FLUX.2 and GPT Image",
+        "models": {
+          "flux-2-dev": {
+            "id": "runware:400@1",
+            "name": "FLUX.2 Dev",
+            "description": "Best value - $0.005/image",
+            "max_resolution": "1440x1440",
+            "supports": ["text2img", "img2img"],
+            "speed": "fast",
+            "quality": "good",
+            "cost_per_image": "$0.005",
+            "cost_tier": "lowest",
+            "default_for": ["drafts", "iterations", "high_volume"],
+            "parameters": {
+              "prompt_field": "positivePrompt",
+              "negative_prompt": { "supported": true, "field": "negativePrompt" },
+              "size": {
+                "type": "dimensions",
+                "width_field": "width",
+                "height_field": "height",
+                "max": "1440x1440",
+                "default": "1024x1024"
+              },
+              "count_field": "numberResults",
+              "seed_field": "seed",
+              "image_input": {
+                "supported": true,
+                "field": "inputImage",
+                "strength": { "field": "strength", "default": 0.8, "range": [0, 1] }
+              },
+              "advanced": {
+                "steps": { "field": "steps", "default": 28, "range": [1, 50] },
+                "cfg_scale": { "field": "CFGScale", "default": 7.5, "range": [1, 20] }
+              }
+            }
+          },
+          "flux-2-max": {
+            "id": "bfl:7@1",
+            "name": "FLUX.2 Max",
+            "description": "Highest quality, web search grounding",
+            "max_resolution": "2048x2048",
+            "supports": ["text2img", "img2img", "edit"],
+            "speed": "medium",
+            "quality": "excellent",
+            "cost_per_image": "$0.07",
+            "cost_tier": "medium",
+            "default_for": ["final_output", "photorealism"],
+            "parameters": {
+              "prompt_field": "positivePrompt",
+              "negative_prompt": { "supported": true, "field": "negativePrompt" },
+              "size": {
+                "type": "dimensions",
+                "width_field": "width",
+                "height_field": "height",
+                "max": "2048x2048",
+                "default": "1024x1024"
+              },
+              "count_field": "numberResults",
+              "seed_field": "seed",
+              "image_input": {
+                "supported": true,
+                "field": "inputImage",
+                "strength": { "field": "strength", "default": 0.8, "range": [0, 1] }
+              },
+              "advanced": {
+                "steps": { "field": "steps", "default": 28, "range": [1, 50] },
+                "cfg_scale": { "field": "CFGScale", "default": 7.5, "range": [1, 20] }
+              }
+            }
+          },
+          "gpt-image-1.5": {
+            "id": "openai:4@1",
+            "name": "GPT Image 1.5",
+            "description": "Best text rendering - $0.009/image",
+            "max_resolution": "1024x1024",
+            "supports": ["text2img", "img2img", "text_rendering"],
+            "speed": "fast",
+            "quality": "excellent",
+            "cost_per_image": "$0.009",
+            "cost_tier": "lowest",
+            "default_for": ["text_in_images", "marketing"],
+            "parameters": {
+              "prompt_field": "positivePrompt",
+              "negative_prompt": { "supported": true, "field": "negativePrompt" },
+              "size": {
+                "type": "dimensions",
+                "width_field": "width",
+                "height_field": "height",
+                "max": "1024x1024",
+                "default": "1024x1024"
+              },
+              "count_field": "numberResults",
+              "seed_field": "seed",
+              "image_input": {
+                "supported": true,
+                "field": "inputImage",
+                "strength": { "field": "strength", "default": 0.8, "range": [0, 1] }
+              }
+            }
+          }
+        }
+      },
+      "kie": {
+        "enabled": true,
+        "base_url": "https://api.kie.ai/api/v1",
+        "auth_header": "Authorization: Bearer {KIE_API_KEY}",
+        "docs_url": "https://docs.kie.ai/",
+        "rate_limit": "20 requests/10 seconds",
+        "async": true,
+        "note": "Cheapest for Seedream and Nano Banana",
+        "endpoints": {
+          "create_task": "/jobs/createTask",
+          "query_task": "/jobs/queryTaskInfo"
+        },
+        "models": {
+          "seedream-v4.5": {
+            "id": "bytedance/seedream-v4.5-text-to-image",
+            "name": "Seedream 4.5",
+            "description": "Best 4K, up to 14 references",
+            "max_resolution": "4096x4096",
+            "supports": ["text2img", "img2img"],
+            "speed": "medium",
+            "quality": "excellent",
+            "cost_per_image": "$0.04",
+            "cost_tier": "low",
+            "default_for": ["4k_output", "brand_assets"],
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": false },
+              "size": {
+                "type": "preset",
+                "field": "image_size",
+                "values": ["square_1_1", "landscape_16_9", "landscape_4_3", "portrait_9_16", "portrait_3_4"],
+                "default": "square_1_1"
+              },
+              "resolution": {
+                "field": "image_resolution",
+                "values": ["1K", "2K", "4K"],
+                "default": "2K"
+              },
+              "count_field": "max_images",
+              "seed_field": "seed",
+              "image_input": {
+                "supported": true,
+                "max_references": 14,
+                "field": "reference_images"
+              }
+            }
+          },
+          "seedream-v4-edit": {
+            "id": "bytedance/seedream-v4-edit",
+            "name": "Seedream 4.0 Edit",
+            "description": "Multi-image editing, 10 references",
+            "max_resolution": "4096x4096",
+            "supports": ["img2img", "edit"],
+            "speed": "fast",
+            "quality": "excellent",
+            "cost_per_image": "$0.025",
+            "cost_tier": "low",
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": false },
+              "size": {
+                "type": "preset",
+                "field": "image_size",
+                "values": ["square_1_1", "landscape_16_9", "landscape_4_3", "portrait_9_16", "portrait_3_4"],
+                "default": "square_1_1"
+              },
+              "resolution": {
+                "field": "image_resolution",
+                "values": ["1K", "2K", "4K"],
+                "default": "2K"
+              },
+              "count_field": "max_images",
+              "seed_field": "seed",
+              "image_input": {
+                "supported": true,
+                "required": true,
+                "max_references": 10,
+                "field": "reference_images"
+              }
+            }
+          },
+          "nano-banana-pro": {
+            "id": "google/nano-banana-pro",
+            "name": "Nano Banana Pro",
+            "description": "Fast + quality, Gemini 3.0 Pro",
+            "max_resolution": "1024x1024",
+            "supports": ["text2img", "img2img"],
+            "speed": "very_fast",
+            "quality": "good",
+            "cost_per_image": "$0.02",
+            "cost_tier": "low",
+            "default_for": ["speed_priority", "balanced"],
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": false },
+              "size": {
+                "type": "preset",
+                "field": "image_size",
+                "values": ["square_1_1", "landscape_16_9", "landscape_4_3", "portrait_9_16", "portrait_3_4"],
+                "default": "square_1_1"
+              },
+              "count_field": "max_images",
+              "seed_field": "seed",
+              "image_input": {
+                "supported": true,
+                "field": "image"
+              }
+            }
+          },
+          "ideogram-v3": {
+            "id": "ideogram/ideogram-v3",
+            "name": "Ideogram V3",
+            "description": "Best typography in images",
+            "max_resolution": "1024x1024",
+            "supports": ["text2img", "text_rendering"],
+            "speed": "slow",
+            "quality": "excellent",
+            "cost_per_image": "$0.06",
+            "cost_tier": "medium",
+            "default_for": ["logos", "signs", "posters"],
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": true, "field": "negative_prompt" },
+              "size": {
+                "type": "preset",
+                "field": "image_size",
+                "values": ["square_1_1", "landscape_16_9", "landscape_4_3", "portrait_9_16", "portrait_3_4"],
+                "default": "square_1_1"
+              },
+              "count_field": "max_images",
+              "seed_field": "seed",
+              "style": {
+                "field": "style_type",
+                "values": ["AUTO", "GENERAL", "REALISTIC", "DESIGN", "RENDER_3D", "ANIME"],
+                "default": "AUTO"
+              }
+            }
+          },
+          "gpt-image-1.5": {
+            "id": "openai/gpt-image-1.5",
+            "name": "GPT Image 1.5 (Kie)",
+            "description": "Fallback for GPT Image",
+            "max_resolution": "1024x1024",
+            "supports": ["text2img", "img2img", "text_rendering"],
+            "speed": "fast",
+            "quality": "excellent",
+            "cost_per_image": "$0.025",
+            "cost_tier": "low",
+            "fallback_for": "runware/gpt-image-1.5",
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": false },
+              "size": {
+                "type": "preset",
+                "field": "image_size",
+                "values": ["square_1_1", "landscape_16_9", "landscape_4_3", "portrait_9_16", "portrait_3_4"],
+                "default": "square_1_1"
+              },
+              "count_field": "max_images",
+              "seed_field": "seed",
+              "image_input": {
+                "supported": true,
+                "field": "image"
+              }
+            }
+          }
+        }
+      },
+      "wavespeed": {
+        "enabled": true,
+        "base_url": "https://api.wavespeed.ai/api/v3",
+        "auth_header": "Authorization: Bearer {WAVESPEED_API_KEY}",
+        "docs_url": "https://wavespeed.ai/docs/docs",
+        "async": true,
+        "note": "Fastest Flux variants",
+        "models": {
+          "flux-dev": {
+            "id": "wavespeed-ai/flux-dev",
+            "name": "Flux Dev (WaveSpeed)",
+            "description": "<2 second generation",
+            "max_resolution": "1536x1536",
+            "supports": ["text2img", "img2img", "inpaint"],
+            "speed": "very_fast",
+            "quality": "good",
+            "cost_per_image": "$0.012",
+            "cost_tier": "low",
+            "fallback_for": "runware/flux-2-dev",
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": true, "field": "negative_prompt" },
+              "size": {
+                "type": "string",
+                "field": "size",
+                "format": "W*H",
+                "max": "1536x1536",
+                "default": "1024*1024"
+              },
+              "count_field": "num_images",
+              "seed_field": "seed",
+              "sync_mode": { "field": "enable_sync_mode", "default": true },
+              "image_input": {
+                "supported": true,
+                "field": "image",
+                "strength": { "field": "strength", "default": 0.8, "range": [0, 1] },
+                "mask": { "field": "mask_image" }
+              },
+              "advanced": {
+                "steps": { "field": "num_inference_steps", "default": 28, "range": [1, 50] },
+                "guidance": { "field": "guidance_scale", "default": 3.5, "range": [1, 20] }
+              }
+            }
+          },
+          "seedream-v4.5": {
+            "id": "bytedance/seedream-v4.5",
+            "name": "Seedream 4.5 (WaveSpeed)",
+            "description": "Fallback for Seedream",
+            "max_resolution": "4096x4096",
+            "supports": ["text2img", "img2img"],
+            "speed": "medium",
+            "quality": "excellent",
+            "cost_per_image": "$0.05",
+            "cost_tier": "medium",
+            "fallback_for": "kie/seedream-v4.5",
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": true, "field": "negative_prompt" },
+              "size": {
+                "type": "string",
+                "field": "size",
+                "format": "W*H",
+                "max": "4096x4096",
+                "default": "1024*1024"
+              },
+              "count_field": "num_images",
+              "seed_field": "seed",
+              "sync_mode": { "field": "enable_sync_mode", "default": true },
+              "image_input": {
+                "supported": true,
+                "field": "image",
+                "strength": { "field": "strength", "default": 0.8, "range": [0, 1] }
+              }
+            }
+          }
+        }
+      },
+      "fal": {
+        "enabled": true,
+        "base_url": "https://fal.run",
+        "auth_header": "Authorization: Key {FAL_API_KEY}",
+        "note": "Best for editing and Recraft",
+        "models": {
+          "recraft-v3": {
+            "id": "fal-ai/recraft-v3",
+            "name": "Recraft V3",
+            "description": "Design-focused, vector output",
+            "max_resolution": "2048x2048",
+            "supports": ["text2img", "vector"],
+            "speed": "medium",
+            "quality": "excellent",
+            "cost_per_image": "$0.04",
+            "cost_tier": "low",
+            "styles": ["realistic_image", "digital_illustration", "vector_illustration", "icon"],
+            "default_for": ["design", "icons", "vectors"],
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": true, "field": "negative_prompt" },
+              "size": {
+                "type": "dimensions",
+                "width_field": "image_size.width",
+                "height_field": "image_size.height",
+                "max": "2048x2048",
+                "default": "1024x1024"
+              },
+              "count_field": "num_images",
+              "seed_field": "seed",
+              "style": {
+                "field": "style",
+                "values": ["realistic_image", "digital_illustration", "vector_illustration", "icon"],
+                "default": "realistic_image"
+              }
+            }
+          },
+          "flux-fill": {
+            "id": "fal-ai/flux-pro/v1.1/fill",
+            "name": "Flux Fill",
+            "description": "Best inpainting/outpainting",
+            "max_resolution": "1440x1440",
+            "supports": ["inpaint", "outpaint"],
+            "speed": "medium",
+            "quality": "excellent",
+            "cost_per_image": "$0.04",
+            "cost_tier": "low",
+            "default_for": ["inpaint", "outpaint"],
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": true, "field": "negative_prompt" },
+              "seed_field": "seed",
+              "image_input": {
+                "supported": true,
+                "required": true,
+                "field": "image_url",
+                "mask": { "field": "mask_url", "required": true }
+              },
+              "advanced": {
+                "guidance": { "field": "guidance_scale", "default": 30, "range": [1, 100] },
+                "steps": { "field": "num_inference_steps", "default": 50, "range": [1, 100] }
+              }
+            }
+          },
+          "qwen-image-edit": {
+            "id": "fal-ai/qwen2-vl/image-edit",
+            "name": "Qwen Image Edit",
+            "description": "Budget instruction editing",
+            "max_resolution": "1024x1024",
+            "supports": ["instruct_edit"],
+            "speed": "fast",
+            "quality": "good",
+            "cost_per_image": "$0.01",
+            "cost_tier": "lowest",
+            "default_for": ["quick_edit", "instruction_edit"],
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": false },
+              "image_input": {
+                "supported": true,
+                "required": true,
+                "field": "image_url"
+              }
+            }
+          },
+          "aura-sr": {
+            "id": "fal-ai/aura-sr",
+            "name": "AuraSR",
+            "description": "4x upscaling",
+            "supports": ["upscale"],
+            "scale_factor": 4,
+            "speed": "fast",
+            "quality": "excellent",
+            "cost_per_image": "$0.01",
+            "cost_tier": "lowest",
+            "default_for": ["upscale"],
+            "parameters": {
+              "prompt_field": null,
+              "negative_prompt": { "supported": false },
+              "image_input": {
+                "supported": true,
+                "required": true,
+                "field": "image_url"
+              },
+              "upscale": {
+                "scale_factor": { "field": "upscaling_factor", "fixed": 4 },
+                "overlapping_tiles": { "field": "overlapping_tiles", "default": true }
+              }
+            }
+          },
+          "bria-rmbg": {
+            "id": "fal-ai/bria/rmbg",
+            "name": "BRIA Background Removal",
+            "description": "Fast background removal",
+            "supports": ["background_removal"],
+            "speed": "fast",
+            "quality": "excellent",
+            "cost_per_image": "$0.005",
+            "cost_tier": "lowest",
+            "default_for": ["background_removal"],
+            "parameters": {
+              "prompt_field": null,
+              "negative_prompt": { "supported": false },
+              "image_input": {
+                "supported": true,
+                "required": true,
+                "field": "image_url"
+              }
+            }
+          }
+        }
+      },
+      "replicate": {
+        "enabled": true,
+        "base_url": "https://api.replicate.com/v1",
+        "auth_header": "Authorization: Bearer {REPLICATE_API_TOKEN}",
+        "note": "Fallback provider",
+        "models": {
+          "ideogram-v3": {
+            "id": "ideogram-ai/ideogram-v3",
+            "name": "Ideogram V3 (Replicate)",
+            "description": "Fallback for Ideogram",
+            "max_resolution": "1024x1024",
+            "supports": ["text2img", "text_rendering"],
+            "speed": "slow",
+            "quality": "excellent",
+            "cost_per_image": "$0.08",
+            "cost_tier": "medium",
+            "fallback_for": "kie/ideogram-v3",
+            "parameters": {
+              "prompt_field": "prompt",
+              "negative_prompt": { "supported": true, "field": "negative_prompt" },
+              "size": {
+                "type": "preset",
+                "field": "aspect_ratio",
+                "values": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+                "default": "1:1"
+              },
+              "seed_field": "seed",
+              "style": {
+                "field": "style_type",
+                "values": ["Auto", "General", "Realistic", "Design", "Render 3D", "Anime"],
+                "default": "Auto"
+              }
+            }
+          },
+          "real-esrgan": {
+            "id": "nightmareai/real-esrgan",
+            "name": "Real-ESRGAN",
+            "description": "Alternative upscaling with face enhance",
+            "supports": ["upscale"],
+            "scale_factors": [2, 4],
+            "speed": "fast",
+            "quality": "excellent",
+            "cost_per_image": "$0.02",
+            "cost_tier": "low",
+            "fallback_for": "fal/aura-sr",
+            "parameters": {
+              "prompt_field": null,
+              "negative_prompt": { "supported": false },
+              "image_input": {
+                "supported": true,
+                "required": true,
+                "field": "image"
+              },
+              "upscale": {
+                "scale_factor": { "field": "scale", "values": [2, 4], "default": 4 },
+                "face_enhance": { "field": "face_enhance", "default": false }
+              }
+            }
+          }
+        }
+      }
+    },
+    "default_model": "runware:400@1",
+    "default_model_name": "FLUX.2 Dev",
+    "default_size": "1024x1024",
+    "enhance_prompts": true,
+    "save_metadata": true,
+    "quality_presets": {
+      "draft": {
+        "model": "runware:400@1",
+        "provider": "runware",
+        "cost": "$0.005",
+        "size": "512x512"
+      },
+      "standard": {
+        "model": "runware:400@1",
+        "provider": "runware",
+        "cost": "$0.005",
+        "size": "1024x1024"
+      },
+      "text_heavy": {
+        "model": "openai:4@1",
+        "provider": "runware",
+        "cost": "$0.009",
+        "size": "1024x1024"
+      },
+      "high": {
+        "model": "bytedance/seedream-v4.5-text-to-image",
+        "provider": "kie",
+        "cost": "$0.04",
+        "size": "2048x2048"
+      },
+      "ultra": {
+        "model": "bfl:7@1",
+        "provider": "runware",
+        "cost": "$0.07",
+        "size": "2048x2048"
+      }
+    }
+  },
+  "editing": {
+    "models": {
+      "inpaint": {
+        "default": "fal-ai/flux-pro/v1.1/fill",
+        "provider": "fal",
+        "cost": "$0.04"
+      },
+      "outpaint": {
+        "default": "fal-ai/flux-pro/v1.1/fill",
+        "provider": "fal",
+        "cost": "$0.04"
+      },
+      "upscale": {
+        "default": "fal-ai/aura-sr",
+        "provider": "fal",
+        "cost": "$0.01"
+      },
+      "background_removal": {
+        "default": "fal-ai/bria/rmbg",
+        "provider": "fal",
+        "cost": "$0.005"
+      },
+      "instruct_edit": {
+        "default": "fal-ai/qwen2-vl/image-edit",
+        "provider": "fal",
+        "cost": "$0.01"
+      },
+      "multi_image_edit": {
+        "default": "bytedance/seedream-v4-edit",
+        "provider": "kie",
+        "cost": "$0.025"
+      }
+    },
+    "default_model": "fal-ai/qwen2-vl/image-edit",
+    "auto_backup": true
+  },
+  "output": {
+    "format": "png",
+    "quality": 95,
+    "naming": "{operation}-{timestamp}",
+    "organize_by_date": true
+  }
+}
